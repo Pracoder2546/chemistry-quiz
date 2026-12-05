@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atom Lab – Chemistry Revision Game</title>
+<style>
+:root{--ink:#2b2d42;--pur:#6c5ce7;--teal:#00a896;--coral:#ff6b6b;--sun:#ffc94d;--good:#d9f7e4;--goodb:#2ecc71;--bad:#ffe0e0;--badb:#ff5c5c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:#9b6bdc;overflow-x:hidden}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:linear-gradient(135deg,#5b8def,#9b6bdc 60%,#e57fb5)}
+#bg i{position:absolute;top:100%;font-style:normal;opacity:.35;will-change:transform;backface-visibility:hidden;animation:float linear infinite}
+@keyframes float{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-125vh,0)}}
+#mute{position:fixed;top:12px;right:12px;z-index:9;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 12px #0003;transition:transform .2s}
+#mute:hover{transform:scale(1.1) rotate(-8deg)}
+main{position:relative;max-width:1000px;margin:0 auto;padding:20px 14px 70px}
+.hidden{display:none!important}
+.card{background:#fff;border-radius:28px;padding:26px;box-shadow:0 14px 34px #1b1b5a33}
+h1{font-size:clamp(2.2rem,7vw,3.8rem);margin:.2em 0;line-height:1.05}
+.hero{text-align:center;margin-top:8vh;animation:drop .9s both}
+.flask{width:80px;height:80px;display:inline-block;}
+.sub{font-size:1.15rem;margin:0 auto 24px;max-width:36ch}
+.btn{font:inherit;font-weight:700;font-size:1.1rem;border:0;border-radius:999px;padding:14px 34px;color:#fff;background:linear-gradient(135deg,var(--coral),#ff9f43);box-shadow:0 6px 0 #c4503f,0 12px 20px #0003;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-3px)}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c4503f}
+.btn.alt{background:linear-gradient(135deg,var(--pur),#8e7bff);box-shadow:0 6px 0 #4538a8,0 12px 20px #0003}
+.btn:disabled{opacity:.5;cursor:default}
+.top{display:flex;align-items:center;gap:14px;color:#fff;font-weight:700;margin:6px 50px 16px 0;flex-wrap:wrap}
+.prog{flex:1;min-width:140px;height:14px;background:#ffffff55;border-radius:99px;overflow:hidden}
+.prog b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),#fff);border-radius:99px;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+#tbox{background:#fff;color:var(--ink);border-radius:20px;padding:10px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 16px #0002}
+#clock{font-size:1.6rem;display:inline-block}
+#clock.tk{animation:tick .4s}
+@keyframes tick{25%{transform:rotate(-18deg) scale(1.15)}75%{transform:rotate(18deg) scale(1.15)}}
+.tbar{flex:1;height:16px;background:#e8eaf3;border-radius:99px;overflow:hidden}
+.tbar b{display:block;height:100%;width:100%;border-radius:99px;transform-origin:left;will-change:transform}
+#tnum{font-weight:800;min-width:2.4ch;text-align:right;font-size:1.3rem}
+.stage{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:860px){.stage.two{grid-template-columns:1fr 1fr}}
+.q{animation:drop .9s both;border:4px solid transparent;transition:background .4s,border-color .4s}
+@keyframes drop{0%{transform:translateY(-120%);opacity:0}55%{transform:translateY(7%);opacity:1}75%{transform:translateY(-3%)}90%{transform:translateY(1%)}100%{transform:none;opacity:1}}
+.q.good{background:var(--good);border-color:var(--goodb)}
+.q.bad{background:#fff6f6;border-color:var(--badb);animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.tag{display:inline-block;background:#efeaff;color:var(--pur);font-weight:700;border-radius:99px;padding:4px 14px;font-size:.9rem}
+.q h2{font-size:clamp(1.3rem,3.5vw,1.8rem);margin:14px 0 18px;line-height:1.3}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;min-width:150px;font:inherit;font-size:1.3rem;padding:12px 16px;border-radius:16px;border:3px solid #d6d9ea;outline:0;transition:.3s}
+input:focus{border-color:var(--pur);box-shadow:0 0 0 5px #6c5ce733}
+input.good{background:var(--good);border-color:var(--goodb)}input.bad{background:var(--bad);border-color:var(--badb)}
+#prev{min-height:1.6em;margin-top:8px;font-size:1.2rem;color:var(--pur);font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:1.05rem;text-align:left;padding:14px 16px;border-radius:16px;border:3px solid #d6d9ea;background:#fff;cursor:pointer;transition:.3s;color:var(--ink)}
+.opt:not(:disabled):hover{transform:translateX(6px);border-color:var(--pur);background:#f5f2ff}
+.opt.good{background:var(--good);border-color:var(--goodb);animation:pop .5s}.opt.bad{background:var(--bad);border-color:var(--badb);animation:shake .5s}
+@keyframes pop{50%{transform:scale(1.04)}}
+.ex{background:#fffbea;border:4px solid var(--sun);animation:slide .6s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes slide{from{transform:translateX(40px) scale(.95);opacity:0}}
+.ex h3{margin:0 0 10px;font-size:1.4rem}
+.ans{background:#fff;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:1.05rem}
+.ex .btn{margin-top:12px}
+.tip{border-bottom:2px dotted var(--pur);cursor:help;position:relative;outline:0}
+.tip::after{content:attr(data-tip);position:absolute;left:0;bottom:130%;width:max-content;max-width:240px;background:var(--ink);color:#fff;font-size:.85rem;font-weight:400;padding:8px 10px;border-radius:10px;opacity:0;pointer-events:none;transform:translateY(6px);transition:.2s;z-index:5}
+.tip:hover::after,.tip:focus::after{opacity:1;transform:none}
+.cf{position:absolute;width:10px;height:10px;border-radius:3px;animation:cf 1s ease-out forwards;pointer-events:none}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+.stat{background:#f3f0ff;border-radius:18px;padding:14px;text-align:center}
+.stat b{display:block;font-size:2rem}
+.rev{background:#fff6f6;border-left:6px solid var(--badb);border-radius:14px;padding:12px 16px;margin:12px 0}
+.center{text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+@keyframes drain{0%{transform:scaleX(1);background:#2ecc71}50%{transform:scaleX(.5);background:#f4d03f}75%{transform:scaleX(.25);background:#ff9f43}100%{transform:scaleX(0);background:#e74c3c}}
+#bg canvas{width:100%;height:100%;display:block}
+#credit{position:fixed;right:14px;bottom:10px;z-index:8;background:#ffffffd9;color:var(--ink);font-size:.85rem;font-weight:700;padding:6px 14px;border-radius:99px;box-shadow:0 4px 12px #0002}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<button id="mute" aria-label="Mute or unmute sound">🔊</button>
+<div id="credit">Made by Pratik Aryan</div>
+<main>
+  <section id="start" class="hero">
+    <canvas class="flask" data-e="🧪"></canvas>
+    <h1>Atom Lab</h1>
+    <p class="sub" style="color:#fff">Ions, formulae and atoms. Quick questions, one try each. Ready?</p>
+    <button class="btn" id="play">Play</button>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="top"><span id="qn"></span><div class="prog"><b id="pb"></b></div><span id="sc"></span></div>
+    <div id="tbox"><span id="clock">⏱️</span><div class="tbar"><b id="tb"></b></div><span id="tnum"></span></div>
+    <div class="stage" id="stage"><div class="card q" id="qc"></div><div class="card ex hidden" id="ex"></div></div>
+  </section>
+
+  <section id="end" class="hidden"></section>
+</main>
+
+<script>
+/* ---------- Question bank (Grade 9 syllabus only) ---------- */
+// t: val | formula | symbol | mcq.  a: answer.  o: MCQ options (first one is correct).  time: optional seconds
+const EL=[['Hydrogen','H',1,1],['Helium','He',2,4],['Lithium','Li',3,7],['Beryllium','Be',4,9],['Boron','B',5,11],['Carbon','C',6,12],['Nitrogen','N',7,14],['Oxygen','O',8,16],['Fluorine','F',9,19],['Neon','Ne',10,20],['Sodium','Na',11,23],['Magnesium','Mg',12,24],['Aluminium','Al',13,27],['Silicon','Si',14,28],['Phosphorus','P',15,31],['Sulfur','S',16,32],['Chlorine','Cl',17,35],['Argon','Ar',18,40],['Potassium','K',19,39],['Calcium','Ca',20,40]];
+const EXTRA=[['Silver','Ag'],['Iron','Fe'],['Copper','Cu'],['Zinc','Zn'],['Barium','Ba'],['Bromine','Br'],['Iodine','I']];
+const LAT={Na:'natrium',K:'kalium',Fe:'ferrum',Cu:'cuprum',Ag:'argentum'};
+const CAT=[{n:'sodium',s:'Na',v:1},{n:'lithium',s:'Li',v:1},{n:'potassium',s:'K',v:1},{n:'silver',s:'Ag',v:1},{n:'calcium',s:'Ca',v:2},{n:'barium',s:'Ba',v:2},{n:'iron (ferrous)',s:'Fe',v:2},{n:'iron (ferric)',s:'Fe',v:3,id:'ferric'},{n:'copper (cuprous)',s:'Cu',v:1,id:'cuprous'},{n:'copper (cupric)',s:'Cu',v:2,id:'cupric'},{n:'magnesium',s:'Mg',v:2},{n:'zinc',s:'Zn',v:2},{n:'aluminium',s:'Al',v:3},{n:'ammonium',s:'NH4',v:1,p:1}];
+const AN=[{n:'fluoride',s:'F',v:1},{n:'chloride',s:'Cl',v:1},{n:'bromide',s:'Br',v:1},{n:'iodide',s:'I',v:1},{n:'oxide',s:'O',v:2},{n:'sulfide',s:'S',v:2},{n:'hydroxide',s:'OH',v:1,p:1},{n:'nitrate',s:'NO3',v:1,p:1},{n:'hydrogen carbonate',s:'HCO3',v:1,p:1},{n:'carbonate',s:'CO3',v:2,p:1},{n:'sulfate',s:'SO4',v:2,p:1}];
+const HCO3OK=['sodium','lithium','potassium','calcium','magnesium','barium','ammonium'];
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const SUP=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const chg=(v,sign)=>(v>1?SUP(v):'')+(sign==='+'?'⁺':'⁻');
+function validCombo(c,a){
+  if(c.n==='ammonium'&&a.n==='oxide')return false;
+  if(a.n==='hydrogen carbonate'&&!HCO3OK.includes(c.n))return false;
+  if(c.id==='cuprous'&&!['oxide','sulfide','chloride','bromide','iodide'].includes(a.n))return false;
+  if(c.id==='ferric'&&['carbonate','iodide'].includes(a.n))return false;
+  if(c.id==='cupric'&&['carbonate','iodide'].includes(a.n))return false;
+  if(c.n==='aluminium'&&a.n==='carbonate')return false;
+  if(c.n==='silver'&&a.n==='hydroxide')return false;
+  return true;
+}
+const part=(sym,n,poly)=>n===1?sym:(poly?`(${sym})${n}`:sym+n);
+const longTime=q=>(q.q.length+(q.o?q.o.join('').length:0))>170?30:20;
+
+function makePool(){
+  const P={val:[],formula:[],symEl:[],symIon:[],atom:[],name:[]};
+  /* valency */
+  const ions=[...CAT.map(i=>({...i,sg:'+'})),{n:'hydrogen',s:'H',v:1,sg:'+'},...AN.map(i=>({...i,sg:'-'}))];
+  ions.forEach(i=>P.val.push({t:'val',c:'Valency',grp:i.p?'poly':'mono',q:`What is the valency of ${(i.p||i.sg==='-')?'the '+i.n+' ion':i.n}?`,a:String(i.v),x:`${cap(i.n)} forms the ion ${sub(i.s)}${chg(i.v,i.sg)}, so its valency is ${i.v}. (Valency is the size of the charge, without the + or − sign.)`}));
+  /* compounds: formulae + names */
+  const comps=[];
+  CAT.forEach(c=>AN.forEach(a=>{if(!validCombo(c,a))return;
+    const g=gcd(c.v,a.v),n1=a.v/g,n2=c.v/g,f=part(c.s,n1,c.p)+part(a.s,n2,a.p),name=`${c.n} ${a.n}`;
+    comps.push({c,a,f,name,n1,n2});
+  }));
+  comps.forEach(({c,a,f,name,n1,n2})=>{
+    const br=f.includes('(');
+    const x=`${cap(c.n)} is ${sub(c.s)} (valency ${c.v}) and ${a.n} is ${sub(a.s)} (valency ${a.v}). To balance the charges we need ${n1} × ${c.v} = ${n1*c.v} and ${n2} × ${a.v} = ${n2*a.v}. So the formula is ${sub(f)}.`+(br?' The brackets show that the small number applies to the whole group.':'');
+    P.formula.push({t:'formula',c:'Formulae',k:c.n,q:`Write the formula for ${name}.`,a:f,br,time:(c.p&&a.p)?35:((n1>1||n2>1||c.p||a.p)?25:20),x});
+  });
+  comps.forEach(({c,a,f,name})=>{
+    const others=comps.filter(o=>o.name!==name),near=shuffle(others.filter(o=>o.c===c||o.a===a)),rest=shuffle(others);
+    const dist=[...new Set([...near,...rest].map(o=>o.name))].slice(0,3);
+    P.name.push({t:'mcq',c:'Names',q:`What is the chemical name of ${sub(f)}?`,o:[name,...dist],x:`${sub(f)} contains ${c.n} (${sub(c.s)}) and ${a.n} (${sub(a.s)}), so it is called ${name}.`});
+  });
+  /* symbols */
+  [...EL,...EXTRA].forEach(e=>P.symEl.push({t:'symbol',c:'Symbols',mono:1,q:`What is the symbol of ${e[0].toLowerCase()}?`,a:e[1],x:`The symbol for ${e[0].toLowerCase()} is ${e[1]}${LAT[e[1]]?` (from its old name, ${LAT[e[1]]})`:''}. The first letter is a capital and the second, if there is one, is small. This question asks about the atom, so no charge is needed.`}));
+  [...CAT.filter(i=>i.p).map(i=>({...i,sg:'+'})),...AN.filter(i=>i.p).map(i=>({...i,sg:'-'}))].forEach(i=>P.symIon.push({t:'symbol',c:'Symbols',q:`What is the symbol of the ${i.n} ion?`,a:i.s,x:`The ${i.n} ion is a group of atoms written ${sub(i.s)}. Its charge is ${chg(i.v,i.sg)}, but you do not need to type it.`}));
+  /* atoms: protons, neutrons, electrons, mass number */
+  EL.forEach(([nm,sy,Z,A])=>{
+    const n=nm.toLowerCase(),N=A-Z;
+    [
+     [`${nm} has atomic number ${Z}. How many protons does an atom of ${n} have?`,Z,`The atomic number is the number of protons, so ${n} has ${Z} protons.`],
+     [`A neutral atom of ${n} has atomic number ${Z}. How many electrons does it have?`,Z,`In a neutral atom the number of electrons equals the number of protons. The atomic number is ${Z}, so there are ${Z} electrons.`],
+     [`${nm} has atomic number ${Z} and mass number ${A}. How many neutrons does an atom of ${n} have?`,N,`Neutrons = mass number − atomic number = ${A} − ${Z} = ${N}.`],
+     [`An atom of ${n} has ${Z} protons and ${N} neutrons. What is its mass number?`,A,`Mass number = protons + neutrons = ${Z} + ${N} = ${A}.`],
+     [`An atom of ${n} has mass number ${A} and ${N} neutrons. How many protons does it have?`,Z,`Protons = mass number − neutrons = ${A} − ${N} = ${Z}.`],
+     [`A neutral atom of ${n} has ${Z} electrons and ${N} neutrons. What is its mass number?`,A,`A neutral atom has as many protons as electrons, so ${Z} protons. Mass number = protons + neutrons = ${Z} + ${N} = ${A}.`]
+    ].forEach((d,i)=>P.atom.push({t:'num',c:'Atoms',el:sy,tp:i,q:d[0],a:String(d[1]),x:d[2]}));
+  });
+  /* concept MCQs */
+  const M=(c,q,o,x)=>{const m={t:'mcq',c,q,o,x};m.time=longTime(m);return m};
+  P.bond=[
+   M('Bonding','Which type of bond forms when atoms share electrons?',['Covalent bond','Ionic bond','Magnetic bond','Sticky bond'],'In a covalent bond, atoms share electrons. In an ionic bond, electrons are transferred from one atom to another.'),
+   M('Bonding','Sodium gives away one electron to chlorine. Which type of bond forms?',['Ionic bond','Covalent bond','Magnetic bond','Sticky bond'],'When electrons are transferred (given from one atom to another), the atoms become ions that attract each other. That is an ionic bond.'),
+   M('Bonding','Which statement about bonds is true?',['In an ionic bond, electrons are transferred from one atom to another','In an ionic bond, electrons are shared equally','In a covalent bond, electrons are transferred','In a covalent bond, no electrons are involved'],'Ionic bonds involve the transfer of electrons. Covalent bonds involve the sharing of electrons.'),
+   M('Bonding','Two atoms each put one electron into a shared pair that holds them together. What is this called?',['Covalent bond','Ionic bond','Magnetic bond','Sticky bond'],'Holding atoms together by sharing electrons is called a covalent bond.')
+  ];
+  P.dalton=[
+   M('Dalton’s theory','According to Dalton, what is all matter made of?',['Very tiny particles called atoms','Smooth, continuous jelly','Only liquids and gases','Particles that can be split in a reaction'],'Dalton said all matter is made of very tiny particles called atoms, and atoms take part in chemical reactions.'),
+   M('Dalton’s theory','In a chemical reaction, 6 carbon atoms go in. How many carbon atoms come out, according to Dalton?',['6','3','12','0'],'Dalton said atoms cannot be created or destroyed in a chemical reaction. They only rearrange, so 6 atoms go in and 6 come out.'),
+   M('Dalton’s theory','A chemist starts a reaction with 10 hydrogen atoms. Dalton would say that afterwards there are…',['Still 10 hydrogen atoms, joined in new ways','Fewer than 10 atoms, because some disappear','More than 10 atoms, because new ones form','No atoms left'],'Atoms are not created or destroyed in a chemical reaction. They are only rearranged into new substances.'),
+   M('Dalton’s theory','Two samples of pure copper are compared. What did Dalton say about their atoms?',['They are identical in mass and chemical properties','They have different masses','They have different chemical properties','They are different in every sample'],'Dalton said atoms of the same element are identical in mass and chemical properties.'),
+   M('Dalton’s theory','Oxygen atoms and nitrogen atoms are compared. What did Dalton say?',['They have different masses and chemical properties','They are identical in mass','They have the same chemical properties','They can change into each other'],'Dalton said atoms of different elements have different masses and different chemical properties.'),
+   M('Dalton’s theory','Which of these could be the ratio of atoms in a compound, according to Dalton?',['2 atoms of one element to 1 atom of another','1.5 atoms of one element to 1 atom of another','Half an atom of one element to 1 atom of another','2.7 atoms of one element to 3.2 atoms of another'],'Dalton said atoms combine in ratios of simple whole numbers, like 1 : 1 or 2 : 1. You cannot have parts of atoms.'),
+   M('Dalton’s theory','Two labs make the same compound from elements A and B. What does Dalton’s last postulate say about the atoms in each sample?',['The relative number and kinds of atoms are the same in both','The number of atoms is different in each lab','Lab samples contain different kinds of atoms','The atoms change each time the compound is made'],'Dalton said the relative number and kinds of atoms are constant in a given compound.')
+  ];
+  P.cp=[
+   M('Constant proportions','Water from a river and water from a tap are both pure. What does the law of constant proportions say about them?',['The elements are always joined in the same fixed ratio by mass','The ratio changes depending on where the water comes from','Water from a river has more hydrogen','Pure water can have any ratio of hydrogen to oxygen'],'A pure compound always contains the same elements in the same fixed ratio by mass, whatever its source.'),
+   M('Constant proportions','Which sentence matches the law of constant proportions?',['A pure compound always has its elements in the same ratio by mass','A compound has more of one element if it is bigger','The elements in a compound can be mixed in any ratio','Different samples of a compound have different elements'],'The law of constant proportions says a given compound always contains the same elements in the same proportion by mass.'),
+   M('Constant proportions','Pure salt from the sea and pure salt from a mine are tested. What does the law of constant proportions tell us?',['Both contain sodium and chlorine in the same fixed ratio by mass','The sea salt has more sodium','The mine salt has a different kind of chlorine','The ratio depends on how big the crystal is'],'Pure sodium chloride always has the same ratio of sodium to chlorine by mass, whatever its source.'),
+   M('Constant proportions','A small sample of a pure compound has elements X and Y in a 1 : 3 ratio by mass. What is the ratio in a large sample?',['Still 1 : 3','2 : 3','1 : 6','It depends on the size'],'The law of constant proportions says the ratio stays the same in every sample of a pure compound, small or large.')
+  ];
+  return P;
+}
+let POOL;
+function build(){
+  POOL=POOL||makePool();
+  const pick=(arr,k,keys)=>{const out=[],used=new Set();for(const q of shuffle(arr)){const ks=keys?keys(q):[];if(ks.some(x=>used.has(x)))continue;ks.forEach(x=>used.add(x));out.push(q);if(out.length===k)break}return out};
+  const list=[...pick(POOL.val,2,q=>[q.grp]),...pick(POOL.formula,3,q=>['c'+q.k]),...pick(POOL.symEl,2),...pick(POOL.symIon,1),...pick(POOL.atom,3,q=>['e'+q.el,'t'+q.tp]),...pick(POOL.name,1),...pick(POOL.bond,1),...pick(POOL.dalton,2),...pick(POOL.cp,1)];
+  for(let i=0;i<60;i++){const s=shuffle(list);if(s.every((q,j)=>!j||q.c!==s[j-1].c))return s}
+  return shuffle(list);
+}
+
+/* ---------- Hover tooltips for terms ---------- */
+const TERMS={'atomic number':'The number of protons in an atom.','mass number':'The number of protons plus neutrons in an atom.',proton:'A tiny particle with a positive charge in the centre (nucleus) of an atom.',neutron:'A tiny particle with no charge in the centre (nucleus) of an atom.',valency:'How many electrons an atom gains, loses or shares. It tells you how atoms combine.',ion:'An atom or group of atoms with an electric charge.',formula:'Symbols and numbers that show which atoms are in a substance.',atom:'The tiny particle that all matter is made of.',element:'A pure substance made of only one kind of atom.',compound:'A substance made of two or more elements joined together.',electron:'A tiny particle with a negative charge that moves around the centre of an atom.',ratio:'A comparison of two amounts, such as 1 to 8.',brackets:'The curved symbols ( ) used to group atoms together in a formula.',carbonate:'A group of one carbon and three oxygen atoms, CO₃.',polyatomic:'Made of a group of atoms joined together.'};
+const TRE=new RegExp('\\b('+Object.keys(TERMS).sort((a,b)=>b.length-a.length).join('|')+')(s?)\\b','gi');
+function tips(s){const seen={};return s.replace(TRE,(m,k)=>{k=k.toLowerCase();if(seen[k])return m;seen[k]=1;return `<span class="tip" tabindex="0" data-tip="${TERMS[k]}">${m}</span>`})}
+
+/* ---------- Helpers ---------- */
+const isNum=q=>q.t==='val'||q.t==='num';
+const $=id=>document.getElementById(id);
+const sub=s=>s.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const norm=s=>s.replace(/\s+/g,'').replace(/[₀-₉]/g,c=>c.charCodeAt(0)-8320).toLowerCase();
+
+function drawFlasks(){document.querySelectorAll('canvas.flask:not([data-d])').forEach(c=>{const D=window.devicePixelRatio||1;c.width=c.height=80*D;const x=c.getContext('2d');x.font=`${60*D}px serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(c.dataset.e,c.width/2,c.height/2+2*D);c.dataset.d=1})}
+
+/* ---------- Sound (Web Audio, no files) ---------- */
+let ac,muted=false;
+function snd(f,d,type='sine',at=0,v=.15){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g);g.connect(ac.destination);o.start(T);o.stop(T+d)}catch(e){}}
+const sfx={click:()=>snd(540,.08,'triangle'),whoosh:()=>{snd(260,.25,'triangle',0,.08);snd(420,.2,'triangle',.08,.06)},good:()=>[523,659,784,1047].forEach((f,i)=>snd(f,.3,'sine',i*.09)),bad:()=>{snd(220,.3,'sawtooth',0,.08);snd(150,.45,'sawtooth',.18,.08)},tick:()=>snd(900,.03,'square',0,.03)};
+$('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊';if(!muted)sfx.click()};
+
+/* ---------- Floating background ---------- */
+(function(){
+  const cv=document.createElement('canvas'),g=cv.getContext('2d'),em=['⚛️','🧪','🫧','✨','🔬','💧','⚗️'];
+  $('bg').appendChild(cv);let W,H,D,items=[],last=0;
+  function sprite(e,sz){const c=document.createElement('canvas');c.width=c.height=Math.ceil(sz*1.4*D);const x=c.getContext('2d');x.font=`${sz*D}px serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e,c.width/2,c.height/2);return c}
+  function size(){D=Math.min(window.devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D}
+  function init(){size();items=[];for(let i=0;i<14;i++){const sz=20+Math.random()*34;items.push({s:sprite(em[i%em.length],sz),w:sz*1.4,x:Math.random()*W,y:Math.random()*H,v:18+Math.random()*30,ph:Math.random()*6.28,sw:6+Math.random()*14})}}
+  function frame(t){
+    const dt=Math.min(.05,(t-last)/1000||0);last=t;g.clearRect(0,0,cv.width,cv.height);g.globalAlpha=.35;
+    for(const o of items){o.y-=o.v*dt;if(o.y<-o.w){o.y=H+o.w;o.x=Math.random()*W}
+      g.drawImage(o.s,(o.x+Math.sin(t/2000+o.ph)*o.sw)*D,o.y*D,o.w*D,o.w*D)}
+    requestAnimationFrame(frame);
+  }
+  init();addEventListener('resize',()=>{size();items.forEach(o=>{o.x=Math.min(o.x,W)})});
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- Game state ---------- */
+let order,idx,results,locked,cur,timer,t0,dur,lastSec;
+
+function show(s){['start','game','end'].forEach(i=>$(i).classList.toggle('hidden',i!==s))}
+function startGame(){sfx.click();sfx.whoosh();order=build();idx=0;results=[];show('game');ask()}
+
+function ask(){
+  cur=order[idx];locked=false;
+  $('qn').textContent=`Question ${idx+1} of ${order.length}`;
+  $('sc').textContent=`✅ ${results.filter(r=>r.ok).length}`;
+  $('pb').style.width=(idx/order.length*100)+'%';
+  $('ex').classList.add('hidden');$('stage').classList.remove('two');
+  const qc=$('qc');qc.className='card q';void qc.offsetWidth;
+  let h=`<span class="tag">${cur.c}</span><h2>${tips(cur.q)}</h2>`;
+  if(cur.t==='mcq'){
+    cur.opts=shuffle(cur.o.map((t,i)=>({t,ok:i===0})));
+    h+='<div class="opts">'+cur.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join('')+'</div>';
+  }else{
+    const hint=isNum(cur)?'Type a number, e.g. 1':'Type your answer';
+    h+=`<div class="row"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${hint}"><button class="btn alt" id="chk">Check</button></div><div id="prev"></div>`;
+  }
+  qc.innerHTML=h;sfx.whoosh();
+  if(cur.t==='mcq')qc.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  else{const a=$('ans');a.onkeydown=e=>{if(e.key==='Enter')submit()};a.oninput=()=>{$('prev').textContent=isNum(cur)?'':sub(a.value.trim())};$('chk').onclick=submit;setTimeout(()=>a.focus(),700)}
+  startTimer();
+}
+
+/* ---------- Timer ---------- */
+function startTimer(){
+  clearInterval(timer);dur=cur.time||20;t0=performance.now();lastSec=-1;$('tbox').classList.remove('hidden');
+  const tb=$('tb');tb.style.animation='none';void tb.offsetWidth;tb.style.animation=`drain ${dur}s linear forwards`;
+  const upd=()=>{
+    const left=Math.max(0,dur-(performance.now()-t0)/1000),s=Math.ceil(left);
+    if(s!==lastSec){lastSec=s;$('tnum').textContent=s;const c=$('clock');c.classList.remove('tk');void c.offsetWidth;c.classList.add('tk');if(s<=5&&s>0)sfx.tick()}
+    if(left<=0)finish(null,false);
+  };upd();timer=setInterval(upd,100);
+}
+
+/* ---------- Answer checking ---------- */
+function check(raw){
+  const n=norm(raw),a=cur.a.toLowerCase();
+  if(isNum(cur)){const v=n.replace(/[+\-⁺⁻]/g,'');return{ok:v===a}}
+  if(cur.t==='symbol'){
+    if(cur.mono){if(/[+\-⁺⁻]/.test(n))return{ok:false,note:'Careful! A charge such as + makes it an ion. This question asks for the symbol of the element, so no charge is needed.'};return{ok:n===a}}
+    return{ok:n.replace(/[+\-⁺⁻]$/,'')===a};
+  }
+  if(cur.t==='formula'){
+    if(n===a)return{ok:true};
+    if(cur.br&&!n.includes('(')&&n.replace(/[()]/g,'')===a.replace(/[()]/g,''))return{ok:false,note:'Brackets are important! When there is more than one polyatomic group, put the group in brackets, like (NH₄)₂. Without them the 2 only belongs to the last atom.'};
+    return{ok:false};
+  }
+}
+function submit(){
+  if(locked)return;const raw=$('ans').value.trim();
+  if(!raw){$('ans').focus();return}
+  const r=check(raw);finish(raw,r.ok,r.note);
+}
+function pick(i){if(locked)return;finish(cur.opts[i].t,cur.opts[i].ok,'',i)}
+
+/* ---------- Finish a question ---------- */
+function finish(given,ok,note,pi){
+  if(locked)return;locked=true;clearInterval(timer);$('tb').style.animationPlayState='paused';
+  const shownGiven=given===null?'(no answer – time ran out)':(cur.t==='mcq'?given:sub(esc(given)));
+  const correct=cur.t==='mcq'?cur.o[0]:sub(cur.a);
+  results.push({q:cur,ok,given:shownGiven,note});
+  $('sc').textContent=`✅ ${results.filter(r=>r.ok).length}`;
+  const qc=$('qc'),inp=$('ans');
+  if(inp){inp.disabled=true;inp.classList.add(ok?'good':'bad');$('chk').disabled=true}
+  qc.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(cur.opts[i].ok)b.classList.add('good');else if(i===pi)b.classList.add('bad')});
+  if(ok){
+    sfx.good();qc.classList.add('good');confetti(qc);
+    setTimeout(next,2500);
+  }else{
+    sfx.bad();qc.classList.add('bad');$('tbox').classList.add('hidden');
+    const ex=$('ex'),last=idx+1>=order.length;
+    ex.innerHTML=`<h3>Explanation</h3><div class="ans">Your answer: <b>${shownGiven}</b></div><div class="ans">Correct answer: <b>${esc(correct).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])}</b></div>${note?`<p><b>${note}</b></p>`:''}<p>${tips(cur.x)}</p><button class="btn alt" id="nx">${last?'See results':'Next Question'}</button>`;
+    ex.className='card ex';$('stage').classList.add('two');
+    $('nx').onclick=()=>{sfx.click();next()};
+  }
+}
+function next(){idx++;if(idx>=order.length)end();else ask()}
+
+function confetti(el){
+  const cols=['#2ecc71','#ffc94d','#6c5ce7','#ff6b6b','#00a896'];
+  for(let i=0;i<28;i++){const s=document.createElement('span');s.className='cf';s.style.cssText=`left:50%;top:40%;background:${cols[i%5]};--x:${(Math.random()-.5)*420}px;--y:${(Math.random()-.7)*300}px`;el.appendChild(s);setTimeout(()=>s.remove(),1000)}
+}
+
+/* ---------- Results ---------- */
+function end(){
+  show('end');sfx.good();
+  const n=order.length,c=results.filter(r=>r.ok).length,acc=Math.round(c/n*1000)/10;
+  const msg=acc>=90?'Brilliant! You are a chemistry star! 🌟':acc>=70?'Great work! Just a little more practice! 👏':acc>=50?'Good try! Read the explanations and play again. 💪':'Every scientist starts somewhere. Review the answers and try again! 🔬';
+  const wrong=results.filter(r=>!r.ok);
+  $('end').innerHTML=`<div class="card" style="animation:drop .9s both"><div class="center"><canvas class="flask" data-e="🏆"></canvas><h1 style="font-size:2.4rem">Quiz complete!</h1><p style="font-size:1.2rem">${msg}</p></div>
+  <div class="stats"><div class="stat"><b>${n}</b>Total questions</div><div class="stat"><b style="color:#27ae60">${c}</b>Correct</div><div class="stat"><b style="color:#e74c3c">${n-c}</b>Incorrect</div><div class="stat"><b>${acc}%</b>Accuracy</div></div>
+  ${wrong.length?'<h2>Let’s review what you missed</h2>'+wrong.map(r=>`<div class="rev"><b>${tips(r.q.q)}</b><div class="ans">Your answer: <b>${r.given}</b></div><div class="ans">Correct answer: <b>${r.q.t==='mcq'?esc(r.q.o[0]):sub(r.q.a)}</b></div>${r.note?`<p><b>${r.note}</b></p>`:''}<p>${r.q.x}</p></div>`).join(''):'<h2 class="center">No mistakes. Perfect score! 🎉</h2>'}
+  <div class="center" style="margin-top:20px"><button class="btn" id="again">Play Again</button></div></div>`;
+  $('again').onclick=startGame;drawFlasks();
+}
+$('play').onclick=startGame;drawFlasks();
+</script>
+</body>
+</html>
